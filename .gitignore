@@ -47,3 +47,6 @@ next-env.d.ts
 
 # exemple de configuration (versionné)
 !.env.example
+
+# export PDF du code pour relecture (régénéré à la demande)
+/KAIROSS-code-source.pdf
