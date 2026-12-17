@@ -5,9 +5,9 @@ import { useActionState, useEffect, useRef, useState, startTransition, type Form
 import { submitContact, type FormState } from "@/app/actions";
 import { Button } from "@/components/ui/Button";
 import { contactSchema, formDataToObject, toFieldErrors, type FieldErrors } from "@/lib/validation";
-import { SpamTrap, TextArea, TextField } from "./Fields";
+import { SpamTrap, TextArea, TextField, focusFirstInvalid } from "./Fields";
 import { FormStatus } from "./FormStatus";
-import { useFormStart } from "./useFormStart";
+import { useFormTimer } from "./useFormTimer";
 
 const initialState: FormState = { status: "idle" };
 
@@ -15,7 +15,7 @@ export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [enhanced, setEnhanced] = useState(false);
-  const [startedAt, resetStart] = useFormStart();
+  const [elapsed, resetTimer] = useFormTimer();
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
 
@@ -29,9 +29,13 @@ export function ContactForm() {
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
-      resetStart();
+      resetTimer();
     }
-    if (state.status !== "idle") statusRef.current?.focus();
+    if (state.status === "error" && state.fieldErrors && Object.keys(state.fieldErrors).length > 0) {
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current) || statusRef.current?.focus());
+    } else if (state.status !== "idle") {
+      statusRef.current?.focus();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement au changement d'état serveur
   }, [state]);
 
@@ -43,16 +47,17 @@ export function ContactForm() {
     if (!result.success) {
       const fieldErrors = toFieldErrors(result.error);
       setClientErrors(fieldErrors);
-      formRef.current?.querySelector<HTMLElement>(`[name="${Object.keys(fieldErrors)[0]}"]`)?.focus();
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current));
       return;
     }
     setClientErrors({});
+    data.set("elapsed", String(elapsed()));
     startTransition(() => formAction(data));
   };
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate={enhanced} aria-label="Formulaire de contact" className="relative space-y-8">
-      <SpamTrap startedAt={startedAt} />
+      <SpamTrap />
       <div className="grid gap-8 sm:grid-cols-2">
         <TextField name="name" label="Nom" autoComplete="name" error={errors.name} />
         <TextField name="email" label="Adresse e-mail" type="email" autoComplete="email" error={errors.email} />

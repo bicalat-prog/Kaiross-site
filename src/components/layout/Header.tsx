@@ -38,6 +38,19 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Passage en largeur bureau (≥ 64rem, point de rupture lg) : le panneau mobile
+  // est masqué par CSS, il faut donc aussi le fermer pour libérer le défilement.
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onChange = () => {
+      if (desktop.matches) setOpen(false);
+    };
+    onChange();
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, [open]);
+
   // Menu mobile : verrouillage du défilement, Échap, piège de focus
   useEffect(() => {
     if (!open) return;
@@ -77,7 +90,7 @@ export function Header() {
     <LazyMotion features={domAnimation} strict>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-(--duration-base)",
+          "site-header fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-(--duration-base)",
           scrolled || open ? "border-b border-line bg-ink/80 backdrop-blur-xl" : "border-b border-transparent",
         )}
       >
@@ -118,7 +131,7 @@ export function Header() {
             <button
               ref={toggleRef}
               type="button"
-              className="relative z-10 -mr-2 inline-flex size-12 items-center justify-center lg:hidden"
+              className="js-only relative z-10 -mr-2 inline-flex size-12 items-center justify-center lg:hidden"
               aria-expanded={open}
               aria-controls="menu-mobile"
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
@@ -142,6 +155,18 @@ export function Header() {
           </div>
         </div>
 
+        {/* Sans JavaScript, le bouton menu ne peut pas fonctionner : liens affichés directement. */}
+        <nav aria-label="Navigation principale" className="nojs-only border-t border-line lg:hidden">
+          <ul className="container-site flex flex-wrap gap-x-5 gap-y-1 py-2">
+            {[...mainNav, { label: "Contact", href: "/contact" }, primaryCta].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="inline-flex min-h-11 items-center text-[0.95rem] text-paper/85 hover:text-paper">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </header>
 
       {/* Hors du <header> : son backdrop-filter créerait un bloc conteneur pour position:fixed */}

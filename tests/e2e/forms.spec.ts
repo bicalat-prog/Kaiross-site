@@ -9,6 +9,8 @@ test.describe("demande de devis", () => {
     await page.getByRole("button", { name: "Continuer" }).click();
     await expect(page.getByText("Choisissez un type de projet.")).toBeVisible();
     await expect(page.getByText("Choisissez votre secteur d’activité.")).toBeVisible();
+    // Focus sur le premier champ à corriger, dans l’ordre d’affichage
+    await expect(page.getByRole("radio", { name: "Site vitrine" })).toBeFocused();
 
     await page.getByText("Site vitrine", { exact: true }).click();
     await page.getByLabel("Secteur d’activité").selectOption("Artisanat");

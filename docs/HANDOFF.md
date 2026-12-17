@@ -1,4 +1,21 @@
-# Rapport de transmission — Phases 1 à 11
+# Rapport de transmission — Phases 1 à 11 + correctifs d’audit
+
+## Mise à jour du 17/12/2026 — correctifs issus de l’audit ChatGPT
+Le patch de ChatGPT (`KAIROSS-correctifs.patch`) n’a pas été transmis à Claude Code. Seul `AGENTS.md` est arrivé, identique à la version du dépôt. Les six problèmes décrits ont été **vérifiés dans le code, confirmés, puis corrigés par Claude Code** :
+
+| Problème signalé | Correctif |
+| --- | --- |
+| Faux refus anti-spam si l’horloge du téléphone est décalée | Le navigateur mesure lui-même la durée passée sur le formulaire (horloge monotone `performance.now`) et l’envoie (`elapsed`). Plus aucune comparaison entre l’heure de l’appareil et celle du serveur |
+| Focus pas toujours sur le premier champ à corriger | `focusFirstInvalid` : premier champ invalide dans l’ordre d’affichage, aussi après une erreur renvoyée par le serveur |
+| Navigation mobile inaccessible sans JavaScript | Liens affichés directement sous l’en-tête quand JS est absent, bouton menu masqué, en-tête remis dans le flux pour ne rien recouvrir |
+| Défilement bloqué si on passe en largeur bureau menu ouvert | Le menu se ferme au passage au point de rupture `lg` (64rem), ce qui libère le défilement |
+| Hébergeur pressenti présenté comme confirmé | Mentions légales et confidentialité affichent « À compléter » tant que `host.confirmed` est faux |
+| Compteur anti-spam pouvant croître sans limite | Plafond strict de 5 000 clés : éviction des clés expirées puis des moins récemment vues |
+
+Tests : 26 tests unitaires réussis (contre 21), 58 tests navigateur réussis (contre 50) et 4 non applicables à l’appareil, dont de nouveaux tests pour chaque correctif. Si ChatGPT renvoie le patch, une comparaison point par point reste possible.
+
+---
+
 
 **Date :** 17/12/2026 · **Branche :** `claude/festive-ride-qnwd97` · **Auteur :** Claude Code
 **Statut :** prévisualisation complète, **non publiée**. Rien n'a été déployé, aucun compte n'a été créé, aucune dépense engagée.
@@ -35,9 +52,9 @@ Points d'entrée de modification : `src/config/offers.ts` (prix), `src/config/si
 | --- | --- |
 | `npm run lint` | ✅ 0 erreur |
 | `npm run typecheck` | ✅ |
-| `npm test` (Vitest) | ✅ 21/21 |
+| `npm test` (Vitest) | ✅ 26/26 |
 | `npm run build` | ✅ 20 routes statiques |
-| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 50 réussis, 4 non applicables à l'appareil |
+| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 58 réussis, 4 non applicables à l'appareil |
 | Balayage 16 URL × 7 largeurs | ✅ aucun débordement, aucune erreur console |
 | Lighthouse (6 pages × 2 profils) | ✅ 99-100 partout (voir § 6) |
 | `npm audit` | ✅ 0 vulnérabilité |
@@ -49,7 +66,7 @@ Lighthouse en laboratoire, serveur local (conditions détaillées dans `AUDIT.md
 ## 7. Problèmes identifiés / limites
 - **Bloquant publication :** les formulaires ne transmettent rien tant que le service d'envoi n'est pas configuré (refus explicite affiché à l'utilisateur, conformément au §09).
 - **Bloquant publication :** informations légales absentes (encarts « À compléter » visibles sur les pages légales).
-- Limitation de débit par instance serverless (D-07).
+- Limitation de débit par instance serverless, mémoire bornée (D-07).
 - Pas d'image Open Graph.
 - Non testé : lecteurs d'écran réels, Safari / Firefox, appareils physiques, envoi d'e-mail réel.
 

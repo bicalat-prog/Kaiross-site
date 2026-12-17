@@ -37,7 +37,7 @@ tests/
 ## Flux d'une demande de devis
 1. `QuoteForm` (client) valide chaque étape avec `quoteStepSchemas` (zod).
 2. Envoi via `submitQuote` (Server Action, protection CSRF native de Next.js par contrôle d'origine).
-3. Serveur : champ piège + délai minimal 3 s + limitation 5 envois / 10 min / IP → revalidation zod complète.
+3. Serveur : champ piège + durée minimale 3 s mesurée par le navigateur (`elapsed`, D-14) + limitation 5 envois / 10 min / IP (mémoire bornée) → revalidation zod complète.
 4. `sendLeadEmail` (API HTTP Resend, contenu échappé) si `RESEND_API_KEY`, `LEADS_TO_EMAIL`, `LEADS_FROM_EMAIL` sont définis ; sinon erreur explicite `unconfigured`.
 5. Retour à `useActionState` : succès réel, erreurs de champs (retour à l'étape fautive) ou message d'erreur. La saisie est conservée en cas d'échec.
 

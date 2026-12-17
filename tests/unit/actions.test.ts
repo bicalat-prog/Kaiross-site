@@ -22,11 +22,11 @@ const quote = {
   email: "camille@example.com",
 };
 
-function form(values: Record<string, string>, startedAt = Date.now() - 10_000) {
+function form(values: Record<string, string>, elapsed: number | null = 10_000) {
   const fd = new FormData();
   for (const [k, v] of Object.entries(values)) fd.set(k, v);
   fd.set("website", "");
-  fd.set("startedAt", String(startedAt));
+  if (elapsed !== null) fd.set("elapsed", String(elapsed));
   return fd;
 }
 
@@ -61,8 +61,28 @@ describe("submitQuote", () => {
   });
 
   it("bloque un envoi trop rapide", async () => {
-    const r = await submitQuote(idle, form(quote, Date.now() - 500));
+    const r = await submitQuote(idle, form(quote, 500));
     expect(r.status === "error" && r.code).toBe("spam");
+  });
+
+  it("bloque une durée invalide", async () => {
+    const fd = form(quote);
+    fd.set("elapsed", "abc");
+    const r = await submitQuote(idle, fd);
+    expect(r.status === "error" && r.code).toBe("spam");
+  });
+
+  it("ne dépend pas de l’horloge du téléphone : une horloge serveur décalée ne provoque pas de faux refus", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2020-01-01T00:00:00Z")); // serveur très en retard sur l’appareil
+    const r = await submitQuote(idle, form(quote, 8_000));
+    vi.useRealTimers();
+    expect(r.status === "error" && r.code).toBe("unconfigured"); // passe l’anti-spam
+  });
+
+  it("sans JavaScript (pas de durée transmise), le contrôle de durée est ignoré", async () => {
+    const r = await submitQuote(idle, form(quote, null));
+    expect(r.status === "error" && r.code).toBe("unconfigured");
   });
 
   it("limite les envois répétés", async () => {

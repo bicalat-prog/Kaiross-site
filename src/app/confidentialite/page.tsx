@@ -52,7 +52,14 @@ export default function ConfidentialitePage() {
       <p>Vos données sont destinées exclusivement à l’équipe KAIROSS. Elles transitent par les prestataires techniques suivants :</p>
       <ul>
         <li>
-          Hébergement du site : {l.host.name} (États-Unis). <LegalValue value={null} label="garanties de transfert à confirmer (Data Privacy Framework ou clauses contractuelles types)" />
+          Hébergement du site :{" "}
+          {l.host.confirmed ? (
+            <>
+              {l.host.name}. <LegalValue value={null} label="localisation des données et garanties de transfert hors UE" />
+            </>
+          ) : (
+            <LegalValue value={null} label="hébergeur définitif, localisation des données et garanties de transfert hors UE" />
+          )}
         </li>
         <li>
           Acheminement des e-mails : <LegalValue value={null} label="prestataire d’envoi retenu et garanties associées" />

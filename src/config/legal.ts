@@ -20,7 +20,10 @@ export const legalConfig = {
   email: null as string | null,
   phone: null as string | null,
   host: {
-    /** Hébergeur prévu (Vercel) — à confirmer au moment de la mise en ligne. */
+    /**
+     * Hébergeur PRESSENTI (Vercel), non confirmé : tant que `confirmed` est faux,
+     * les pages légales affichent « À compléter » au lieu de ces informations.
+     */
     name: "Vercel Inc.",
     address: "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis",
     website: "https://vercel.com",

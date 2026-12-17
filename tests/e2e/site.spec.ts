@@ -62,6 +62,12 @@ test.describe("pages", () => {
     for (const path of pages.filter((p) => p !== "/")) expect(sitemap).toContain(path);
   });
 
+  test("l'hébergeur pressenti n'est pas présenté comme confirmé", async ({ page }) => {
+    await page.goto("/mentions-legales");
+    await expect(page.getByText("Le site est hébergé par")).toHaveCount(0);
+    await expect(page.getByText(/hébergeur définitif/)).toBeVisible();
+  });
+
   test("en-têtes de sécurité", async ({ request }) => {
     const res = await request.get("/");
     const h = res.headers();
@@ -106,6 +112,36 @@ test.describe("navigation", () => {
     await dialog.getByRole("link", { name: /Réalisations/ }).click();
     await expect(page).toHaveURL(/\/realisations$/);
     await expect(dialog).toBeHidden();
+  });
+
+  test("menu mobile : repasser en largeur bureau ferme le menu et libère le défilement", async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
+    await page.setViewportSize({ width: 1280, height: 844 });
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
+    await ctx.close();
+  });
+
+  test("sans JavaScript : navigation mobile accessible, bouton menu masqué", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Ouvrir le menu" })).toBeHidden();
+    const nav = page.getByRole("navigation", { name: "Navigation principale" });
+    await expect(nav.getByRole("link", { name: "Tarifs" })).toBeVisible();
+    await nav.getByRole("link", { name: "Tarifs" }).click();
+    await expect(page).toHaveURL(/\/tarifs$/);
+    await ctx.close();
+  });
+
+  test("avec JavaScript : la navigation de repli n'est pas affichée", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".nojs-only")).toBeHidden();
   });
 
   test("FAQ : les réponses s'ouvrent", async ({ page }) => {

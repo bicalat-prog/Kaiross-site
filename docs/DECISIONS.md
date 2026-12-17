@@ -21,7 +21,7 @@ Six maquettes composées en CSS (unités de conteneur) : nettes à toute résolu
 Aucune dépendance ajoutée (simple `fetch`). Offre gratuite suffisante pour le volume attendu, **mais aucun compte n'a été créé** (aucune dépense ni inscription sans autorisation). Sans configuration, les formulaires renvoient une erreur explicite : prérequis bloquant avant publication. Alternatives possibles : Brevo (français), Postmark, SMTP de l'hébergeur e-mail.
 
 ### D-07 — Limitation de débit en mémoire
-Suffisant pour démarrer ; sur Vercel, chaque instance a sa propre mémoire (limite « au mieux »). Évolution possible : Upstash Redis si des abus sont constatés. Le champ piège et le délai minimal restent actifs dans tous les cas.
+Mémoire bornée à 5 000 clés (éviction des expirées puis des moins récemment vues). Suffisant pour démarrer ; sur Vercel, chaque instance a sa propre mémoire (limite « au mieux »). Évolution possible : Upstash Redis si des abus sont constatés. Le champ piège et le délai minimal restent actifs dans tous les cas.
 
 ### D-08 — CSP avec `'unsafe-inline'` pour les scripts
 Un nonce imposerait le rendu dynamique de chaque page (perte du statique). Le risque est limité : aucun contenu utilisateur n'est rendu, aucun script tiers n'est autorisé (`script-src 'self'`), `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`.
@@ -40,3 +40,9 @@ Grotesque contemporaine de grande qualité, excellente couverture des accents fr
 
 ### D-13 — Pages services statiques plutôt qu'une route dynamique
 Cinq fichiers de 15 lignes appelant un gabarit commun : plus simple qu'un segment `[slug]` (pas de `params` asynchrones à placer sous Suspense), même maintenabilité.
+
+### D-14 — Anti-robots : durée mesurée par le navigateur
+Le contrôle de durée minimale (3 s) s’appuie sur une durée calculée côté navigateur avec `performance.now()` (horloge monotone), envoyée dans le champ `elapsed`. Comparer un horodatage de l’appareil à l’heure du serveur rejetait à tort les visiteurs dont l’horloge était décalée. Un robot peut falsifier cette durée, comme il pouvait falsifier l’horodatage : le champ piège et la limitation de débit restent les protections principales.
+
+### D-15 — Navigation de repli sans JavaScript
+Le menu mobile dépend de JavaScript. Sans JS (classe `.js` absente de `<html>`), les liens sont affichés directement sous la barre d’en-tête, le bouton menu est masqué et l’en-tête n’est plus fixe pour ne pas recouvrir le contenu.

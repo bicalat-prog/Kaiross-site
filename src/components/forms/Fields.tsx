@@ -171,15 +171,21 @@ export function ChoiceGroup({
   );
 }
 
-/** Champs anti-spam invisibles : piège pour robots + horodatage d’affichage. */
-export function SpamTrap({ startedAt }: { startedAt: number }) {
+/** Champ piège invisible pour les robots (la durée de saisie est ajoutée à l’envoi). */
+export function SpamTrap() {
   return (
-    <>
-      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-        <label htmlFor="website">Ne pas remplir ce champ</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-      </div>
-      <input type="hidden" name="startedAt" value={startedAt} />
-    </>
+    <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+      <label htmlFor="website">Ne pas remplir ce champ</label>
+      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+    </div>
   );
+}
+
+/** Place le focus sur le premier champ invalide, dans l’ordre d’affichage. */
+export function focusFirstInvalid(form: HTMLFormElement | null) {
+  const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (!invalid) return false;
+  const target = invalid.tagName === "FIELDSET" ? invalid.querySelector<HTMLElement>("input:checked, input") : invalid;
+  target?.focus();
+  return Boolean(target);
 }

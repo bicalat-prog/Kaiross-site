@@ -7,9 +7,9 @@ import { submitQuote, type FormState } from "@/app/actions";
 import { Button } from "@/components/ui/Button";
 import { offers } from "@/config/offers";
 import { budgets, projectTypes, quoteStepSchemas, sectors, timelines, toFieldErrors, formDataToObject, type FieldErrors } from "@/lib/validation";
-import { ChoiceGroup, SelectField, SpamTrap, TextArea, TextField } from "./Fields";
+import { ChoiceGroup, SelectField, SpamTrap, TextArea, TextField, focusFirstInvalid } from "./Fields";
 import { FormStatus } from "./FormStatus";
-import { useFormStart } from "./useFormStart";
+import { useFormTimer } from "./useFormTimer";
 import { cn } from "@/lib/cn";
 
 const steps = [
@@ -33,7 +33,7 @@ export function QuoteForm() {
   const [enhanced, setEnhanced] = useState(false);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [offer, setOffer] = useState<(typeof offers)[number] | undefined>();
-  const [startedAt, resetStart] = useFormStart();
+  const [elapsed, resetTimer] = useFormTimer();
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -62,18 +62,17 @@ export function QuoteForm() {
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
-      resetStart();
+      resetTimer();
     }
-    if (state.status !== "idle") statusRef.current?.focus();
+    // Erreurs de champs renvoyées par le serveur : focus sur le premier champ à corriger
+    // (après l’affichage de l’étape concernée) ; sinon sur le message global.
+    if (state.status === "error" && state.fieldErrors && Object.keys(state.fieldErrors).length > 0) {
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current) || statusRef.current?.focus());
+    } else if (state.status !== "idle") {
+      statusRef.current?.focus();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement au changement d'état serveur
   }, [state]);
-
-  const focusFirstError = (fieldErrors: FieldErrors) => {
-    const first = Object.keys(fieldErrors)[0];
-    if (!first) return;
-    const el = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
-    el?.focus();
-  };
 
   const validateStep = (index: number) => {
     if (!formRef.current) return true;
@@ -87,7 +86,8 @@ export function QuoteForm() {
     }
     const fieldErrors = toFieldErrors(result.error);
     setClientErrors({ ...next, ...fieldErrors });
-    requestAnimationFrame(() => focusFirstError(fieldErrors));
+    // Après rendu des messages : premier champ invalide dans l’ordre d’affichage
+    requestAnimationFrame(() => focusFirstInvalid(formRef.current));
     return false;
   };
 
@@ -113,6 +113,7 @@ export function QuoteForm() {
       }
     }
     const data = new FormData(event.currentTarget);
+    data.set("elapsed", String(elapsed()));
     // Envoi manuel : contrairement à action={…}, la saisie n'est pas effacée si l'envoi échoue.
     startTransition(() => formAction(data));
   };
@@ -145,7 +146,7 @@ export function QuoteForm() {
       <h2 id="quote-form-title" className="sr-only">
         Formulaire de demande de devis
       </h2>
-      <SpamTrap startedAt={startedAt} />
+      <SpamTrap />
       {offer && <input type="hidden" name="offer" value={offer.id} />}
 
       {/* Progression */}

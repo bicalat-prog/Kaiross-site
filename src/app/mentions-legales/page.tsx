@@ -50,13 +50,19 @@ export default function MentionsLegalesPage() {
       </ul>
 
       <h2>Hébergement</h2>
-      <p>
-        Le site est hébergé par <strong>{l.host.name}</strong>, {l.host.address} —{" "}
-        <a href={l.host.website} rel="noopener noreferrer">
-          {l.host.website.replace("https://", "")}
-        </a>
-        .{!l.host.confirmed && <> <LegalValue value={null} label="hébergeur à confirmer lors de la mise en ligne" /></>}
-      </p>
+      {l.host.confirmed ? (
+        <p>
+          Le site est hébergé par <strong>{l.host.name}</strong>, {l.host.address} —{" "}
+          <a href={l.host.website} rel="noopener noreferrer">
+            {l.host.website.replace("https://", "")}
+          </a>
+          .
+        </p>
+      ) : (
+        <p>
+          <strong>Hébergeur :</strong> <LegalValue value={null} label="nom, adresse et téléphone de l’hébergeur définitif" />
+        </p>
+      )}
 
       <h2>Propriété intellectuelle</h2>
       <p>

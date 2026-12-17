@@ -240,6 +240,20 @@
   }
 }
 
+/* Éléments réservés au cas avec / sans JavaScript (classe .js posée dans <head>) */
+.js .nojs-only {
+  display: none;
+}
+
+html:not(.js) .js-only {
+  display: none;
+}
+
+/* Sans JavaScript, l'en-tête (plus haut, avec ses liens) reste dans le flux pour ne rien recouvrir */
+html:not(.js) .site-header {
+  position: relative;
+}
+
 /* Soulignement animé des liens éditoriaux */
 .link-underline {
   background-image: linear-gradient(currentColor, currentColor);
