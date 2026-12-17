@@ -39,11 +39,11 @@ export function PageHero({
             ))}
           </ol>
         </nav>
-        <h1 className="hero-fade mt-10 max-w-5xl text-h1" style={{ ["--d" as string]: "0ms" }}>
+        <h1 className="hero-slide mt-10 max-w-5xl text-h1">
           {title}
         </h1>
         {lead && (
-          <div className="hero-fade mt-8 max-w-2xl text-lead text-mineral" style={{ ["--d" as string]: "120ms" }}>
+          <div className="hero-slide mt-8 max-w-2xl text-lead text-mineral">
             {lead}
           </div>
         )}

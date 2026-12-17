@@ -25,7 +25,7 @@ export function OffersGrid() {
             <h3 id={`offer-${offer.id}`} className="eyebrow text-paper">
               {offer.name}
             </h3>
-            {offer.highlighted && <span className="eyebrow text-electric-soft">Le plus demandé</span>}
+            {offer.highlighted && <span className="eyebrow text-electric-soft">Recommandé</span>}
           </div>
           <p className="mt-8 flex items-baseline gap-2">
             <span className="text-sm text-mineral">À partir de</span>

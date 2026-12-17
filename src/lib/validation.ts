@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Pas de compilation à la volée (new Function) : compatible avec la CSP stricte (pas de 'unsafe-eval').
+z.config({ jitless: true });
+
 /**
  * Schémas de validation partagés client / serveur.
  * Le serveur revalide TOUJOURS : la validation navigateur n'est qu'un confort.

@@ -204,11 +204,25 @@
     animation: hero-fade 1.2s var(--ease-out-expo) both;
     animation-delay: var(--d, 300ms);
   }
+
+  /* Variante sans opacité pour les titres candidats au LCP : peints dès le premier rendu */
+  .hero-slide {
+    animation: hero-slide 1s var(--ease-out-expo) both;
+  }
 }
 
 @keyframes hero-rise {
   from {
     transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-slide {
+  from {
+    transform: translate3d(0, 1.25rem, 0);
   }
   to {
     transform: none;
