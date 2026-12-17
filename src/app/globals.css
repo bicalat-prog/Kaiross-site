@@ -1,0 +1,288 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   KAIROSS — Design tokens
+   Source de vérité unique. Toute couleur, typo, espacement ou durée
+   d'animation utilisée dans le site doit provenir d'ici.
+   Voir docs/DESIGN_SYSTEM.md.
+   ========================================================================== */
+
+@theme {
+  /* Couleurs de marque (direction artistique initiale) */
+  --color-ink: #08090c; /* Noir profond — fond principal */
+  --color-paper: #f5f5f7; /* Blanc cassé — texte principal / sections claires */
+  --color-electric: #5267ff; /* Bleu électrique — accent, à utiliser avec parcimonie */
+  --color-mineral: #9699a3; /* Gris minéral — texte secondaire sur fond sombre */
+  --color-surface: #111318; /* Surfaces secondaires */
+
+  /* Dérivés fonctionnels (accessibilité) */
+  --color-electric-strong: #3f55f5; /* Fond des boutons pleins (texte blanc 5.5:1) */
+  --color-electric-soft: #7b8bff; /* Texte accent sur fond sombre (6.6:1) */
+  --color-graphite: #5d606b; /* Texte secondaire sur fond clair (≥ 4.5:1) */
+  --color-line: rgb(245 245 247 / 0.09); /* Filets sur fond sombre */
+  --color-line-strong: rgb(245 245 247 / 0.18);
+  --color-line-dark: rgb(8 9 12 / 0.12); /* Filets sur fond clair */
+  --color-danger: #ff8a80;
+  --color-success: #7ee0b0;
+
+  /* Typographie */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Échelle typographique fluide (320px → 1440px) */
+  --text-display: clamp(2.5rem, 1.25rem + 4.4vw, 6rem);
+  --text-display--line-height: 0.94;
+  --text-display--letter-spacing: -0.045em;
+  --text-h1: clamp(2.375rem, 1.6rem + 3.6vw, 5.25rem);
+  --text-h1--line-height: 0.98;
+  --text-h1--letter-spacing: -0.04em;
+  --text-h2: clamp(2rem, 1.45rem + 2.4vw, 4rem);
+  --text-h2--line-height: 1.02;
+  --text-h2--letter-spacing: -0.035em;
+  --text-h3: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  --text-h3--line-height: 1.12;
+  --text-h3--letter-spacing: -0.02em;
+  --text-lead: clamp(1.125rem, 1.03rem + 0.4vw, 1.375rem);
+  --text-lead--line-height: 1.5;
+
+  /* Rayons — volontairement très réduits : pas de cartes arrondies répétitives */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-pill: 999px;
+
+  /* Mouvement */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --duration-fast: 180ms;
+  --duration-base: 420ms;
+  --duration-slow: 900ms;
+
+  /* Mise en page */
+  --container-site: 88rem;
+  --breakpoint-xs: 23.4375rem; /* 375px */
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 6rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-electric);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-electric-soft);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  .on-paper :focus-visible {
+    outline-color: var(--color-electric-strong);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    font-weight: 500;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Les icônes et visuels décoratifs ne doivent jamais capter le focus */
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+/* ==========================================================================
+   Utilitaires de marque
+   ========================================================================== */
+
+@utility container-site {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@utility hairline {
+  border-color: var(--color-line);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grain très léger pour donner de la matière aux aplats sombres */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+
+/* ==========================================================================
+   Apparitions progressives
+   Le contenu n'est masqué QUE si JavaScript est actif (classe .js posée
+   dans <head>) et si l'utilisateur n'a pas demandé de réduire les
+   animations. Sans JS, tout reste visible.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+    transition:
+      opacity var(--duration-slow) var(--ease-out-expo),
+      transform var(--duration-slow) var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Titre du hero : révélation ligne par ligne, très courte pour ne pas pénaliser le LCP */
+  .hero-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .hero-line > span {
+    display: block;
+    animation: hero-rise 1s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .hero-fade {
+    animation: hero-fade 1.2s var(--ease-out-expo) both;
+    animation-delay: var(--d, 300ms);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Soulignement animé des liens éditoriaux */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out-expo);
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Contenu des documents juridiques */
+.prose-legal h2 {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  letter-spacing: var(--text-h3--letter-spacing);
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+.prose-legal h3 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-legal p,
+.prose-legal li {
+  color: var(--color-mineral);
+  line-height: 1.7;
+}
+
+.prose-legal p + p {
+  margin-top: 1rem;
+}
+
+.prose-legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-block: 1rem;
+}
+
+.prose-legal li + li {
+  margin-top: 0.375rem;
+}
+
+.prose-legal a {
+  color: var(--color-paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose-legal strong {
+  color: var(--color-paper);
+  font-weight: 500;
+}
