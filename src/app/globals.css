@@ -171,6 +171,12 @@
    animations. Sans JS, tout reste visible.
    ========================================================================== */
 
+/* Titre du hero : une ligne par segment, avec ou sans animation */
+.hero-line,
+.hero-line > span {
+  display: block;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
@@ -188,14 +194,12 @@
 
   /* Titre du hero : révélation ligne par ligne, très courte pour ne pas pénaliser le LCP */
   .hero-line {
-    display: block;
     overflow: hidden;
     padding-bottom: 0.08em;
     margin-bottom: -0.08em;
   }
 
   .hero-line > span {
-    display: block;
     animation: hero-rise 1s var(--ease-out-expo) both;
     animation-delay: calc(var(--i, 0) * 90ms);
   }

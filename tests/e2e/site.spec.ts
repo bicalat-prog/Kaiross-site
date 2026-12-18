@@ -31,9 +31,30 @@ test.describe("pages", () => {
       expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
       expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(path === "/" ? "" : path);
       expect(await page.locator("html").getAttribute("lang")).toBe("fr");
+      expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toMatch(/\/opengraph-image/);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
+    });
+  }
+
+  test("image de partage Open Graph servie en PNG 1200 × 630", async ({ request }) => {
+    const res = await request.get("/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+    const png = await res.body();
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    test(`titre de l'accueil : mots séparés (animations ${reducedMotion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/");
+      const h1 = page.locator("h1");
+      const expected = "Nous ne créons pas simplement des sites. Nous construisons votre avantage digital.";
+      expect((await h1.innerText()).replace(/\s+/g, " ").trim()).toBe(expected);
+      expect((await h1.textContent())?.replace(/\s+/g, " ").trim()).toBe(expected);
     });
   }
 

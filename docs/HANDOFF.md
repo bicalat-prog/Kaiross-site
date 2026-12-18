@@ -18,6 +18,11 @@ Construire de zéro le site commercial KAIROSS selon le Master Prompt v1.0 : arc
 - **Phases 9-10 — Tests et corrections** : 21 tests unitaires, 50 tests navigateur, Lighthouse ; 6 anomalies trouvées et corrigées (voir `AUDIT.md`).
 - **Phase 11 — Documentation** : README, AGENTS, CLAUDE, `.env.example`, 12 documents dans `docs/`.
 
+### Améliorations du 18/12/2026 (branche `claude/ameliorations-site`)
+- **Titre de l'accueil** : les mots se collaient (« passimplement », « sites.Nous », « construisonsvotre ») quand les animations sont réduites, et dans le texte lu par les lecteurs d'écran et les moteurs de recherche. Corrigé (`Hero.tsx`, `globals.css`), test ajouté pour les deux modes.
+- **Image de partage** : `src/app/opengraph-image.tsx` génère au build une image 1200 × 630 (titre du hero + cadran), déclarée sur toutes les pages via `buildMetadata` (`src/lib/seo.tsx`). Test ajouté. Le texte de l'image reprend le titre du hero : à modifier aux deux endroits.
+- **Étiquette « Concept »** : un séparateur lu uniquement par les lecteurs d'écran évite la lecture « ConceptArchitecture ».
+
 ## 3. Fichiers créés
 Tout le dépôt hors `README.md` (réécrit). Organisation détaillée : `docs/ARCHITECTURE.md`.
 Points d'entrée de modification : `src/config/offers.ts` (prix), `src/config/site.ts` (coordonnées), `src/config/legal.ts` (mentions), `src/content/*.ts` (textes).
@@ -37,7 +42,7 @@ Points d'entrée de modification : `src/config/offers.ts` (prix), `src/config/si
 | `npm run typecheck` | ✅ |
 | `npm test` (Vitest) | ✅ 21/21 |
 | `npm run build` | ✅ 20 routes statiques |
-| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 50 réussis, 4 non applicables à l'appareil |
+| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 56 réussis, 4 non applicables à l'appareil (au 18/12/2026) |
 | Balayage 16 URL × 7 largeurs | ✅ aucun débordement, aucune erreur console |
 | Lighthouse (6 pages × 2 profils) | ✅ 99-100 partout (voir § 6) |
 | `npm audit` | ✅ 0 vulnérabilité |
@@ -50,12 +55,10 @@ Lighthouse en laboratoire, serveur local (conditions détaillées dans `AUDIT.md
 - **Bloquant publication :** les formulaires ne transmettent rien tant que le service d'envoi n'est pas configuré (refus explicite affiché à l'utilisateur, conformément au §09).
 - **Bloquant publication :** informations légales absentes (encarts « À compléter » visibles sur les pages légales).
 - Limitation de débit par instance serverless (D-07).
-- Pas d'image Open Graph.
 - Non testé : lecteurs d'écran réels, Safari / Firefox, appareils physiques, envoi d'e-mail réel.
 
 ## 8. Fonctionnalités restantes
 - Conditions contractuelles (CGV de prestation) : contenu juridique à fournir.
-- Image de partage Open Graph.
 - Logo définitif (l'actuel est une proposition technique).
 - Phase 12 : déploiement d'une prévisualisation, **sur autorisation**.
 

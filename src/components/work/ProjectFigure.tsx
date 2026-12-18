@@ -16,6 +16,7 @@ export function ProjectFigure({ project, className, detailed = false }: { projec
           <h3 className="text-xl font-medium tracking-tight">{project.name}</h3>
           <p className="eyebrow flex items-center gap-2 text-mineral">
             <span className="rounded-xs border border-electric-soft/60 px-1.5 py-1 text-electric-soft">Concept</span>
+            <span className="sr-only">, secteur : </span>
             <span>{project.sector}</span>
           </p>
         </div>
