@@ -7,17 +7,17 @@ import { legalConfig } from "@/config/legal";
 export function LegalValue({ value, label }: { value: string | null | undefined; label: string }) {
   if (value) return <>{value}</>;
   return (
-    <mark className="rounded-xs bg-electric/15 px-1.5 py-0.5 font-mono text-[0.85em] text-electric-soft">[À compléter : {label}]</mark>
+    <mark className="rounded-xs bg-electric/15 px-1.5 py-0.5 font-mono text-[0.85em] text-electric-soft">[À compléter : {label}]</mark>
   );
 }
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 
 export function LegalDocument({ title, path, children }: { title: string; path: string; children: ReactNode }) {
   return (
     <>
       <PageHero crumbs={[{ label: title, href: path }]} title={title}>
-        <p className="eyebrow text-mineral">Dernière mise à jour : {dateFormat.format(new Date(legalConfig.lastUpdated))}</p>
+        <p className="eyebrow text-mineral">Dernière mise à jour : {dateFormat.format(new Date(legalConfig.lastUpdated))}</p>
       </PageHero>
       <div className="py-16 md:py-24">
         <div className="container-site grid lg:grid-cols-12">

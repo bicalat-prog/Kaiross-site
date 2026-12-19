@@ -20,7 +20,7 @@ export default function ConfidentialitePage() {
 
       <h2>Responsable du traitement</h2>
       <p>
-        <LegalValue value={l.companyName} label="dénomination" />, <LegalValue value={l.address} label="adresse" />. Contact :{" "}
+        <LegalValue value={l.companyName} label="dénomination" />, <LegalValue value={l.address} label="adresse" />. Contact :{" "}
         <LegalValue value={l.email} label="adresse e-mail dédiée aux données personnelles" />.
       </p>
 
@@ -37,7 +37,7 @@ export default function ConfidentialitePage() {
       </ul>
       <p>
         Aucune création de compte n’est demandée. Pour des raisons de sécurité (prévention des abus), l’adresse IP est utilisée de
-        façon temporaire, en mémoire, pour limiter le nombre d’envois ; elle n’est pas conservée avec votre demande.
+        façon temporaire, en mémoire, pour limiter le nombre d’envois ; elle n’est pas conservée avec votre demande.
       </p>
 
       <h2>Finalités et bases légales</h2>
@@ -52,10 +52,10 @@ export default function ConfidentialitePage() {
       <p>Vos données sont destinées exclusivement à l’équipe KAIROSS. Elles transitent par les prestataires techniques suivants :</p>
       <ul>
         <li>
-          Hébergement du site : {l.host.name} (États-Unis). <LegalValue value={null} label="garanties de transfert à confirmer (Data Privacy Framework ou clauses contractuelles types)" />
+          Hébergement du site : {l.host.name} (États-Unis). <LegalValue value={null} label="garanties de transfert à confirmer (Data Privacy Framework ou clauses contractuelles types)" />
         </li>
         <li>
-          Acheminement des e-mails : <LegalValue value={null} label="prestataire d’envoi retenu et garanties associées" />
+          Acheminement des e-mails : <LegalValue value={null} label="prestataire d’envoi retenu et garanties associées" />
         </li>
       </ul>
 

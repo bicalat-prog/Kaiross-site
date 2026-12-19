@@ -10,6 +10,23 @@
 
 export type SocialLink = { label: string; href: string };
 
+/**
+ * URL publique du site, par ordre de priorité :
+ * 1. NEXT_PUBLIC_SITE_URL (domaine définitif, à renseigner) ;
+ * 2. sur Vercel, le domaine de production fourni automatiquement
+ *    (VERCEL_PROJECT_PRODUCTION_URL), pour éviter des liens canoniques,
+ *    un sitemap et des images de partage pointant vers localhost ;
+ * 3. localhost en développement.
+ * Utilisée uniquement côté serveur (métadonnées, sitemap, données structurées).
+ */
+function resolveSiteUrl() {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  return "http://localhost:3000";
+}
+
 export const siteConfig = {
   name: "KAIROSS",
   /** Signature de marque proposée par la stratégie (à valider). */
@@ -18,8 +35,8 @@ export const siteConfig = {
     "KAIROSS conçoit des sites internet sur mesure, rapides et pensés pour la conversion : sites vitrines, boutiques e-commerce, refontes, référencement naturel et maintenance.",
   locale: "fr_FR",
   language: "fr",
-  /** URL publique définitive. Configurable via NEXT_PUBLIC_SITE_URL. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** URL publique définitive. Configurable via NEXT_PUBLIC_SITE_URL (voir resolveSiteUrl). */
+  url: resolveSiteUrl(),
   /**
    * Indexation par les moteurs de recherche. Désactivée par défaut pour
    * éviter qu'une prévisualisation soit indexée avant la validation

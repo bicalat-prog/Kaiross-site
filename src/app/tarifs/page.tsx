@@ -5,12 +5,15 @@ import { MaintenancePlans, OffersGrid, PriceNote } from "@/components/home/Offer
 import { FaqList, faqJsonLd } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { faq } from "@/content/faq";
+import { formatPrice, maintenancePlans, offers } from "@/config/offers";
 import { JsonLd, buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Tarifs",
-  description:
-    "Tarifs de création de site internet : KAIROSS Essential dès 490 €, Business dès 990 €, Premium dès 1 990 €, et maintenance dès 29 € par mois. Devis gratuit et détaillé.",
+  // Construite depuis src/config/offers.ts : un changement de prix y est repris automatiquement.
+  description: `Tarifs de création de site internet : ${offers
+    .map((o) => `${o.name} dès ${formatPrice(o.priceFrom)}`)
+    .join(", ")}, et maintenance dès ${formatPrice(Math.min(...maintenancePlans.map((p) => p.monthlyFrom)))} par mois. Devis gratuit et détaillé.`,
   path: "/tarifs",
 });
 

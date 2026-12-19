@@ -19,7 +19,7 @@ function Frame({ project, children }: { project: Project; children: ReactNode })
       className="@container relative aspect-[16/11] w-full overflow-hidden select-none"
       style={{ backgroundColor: bg, color: fg }}
     >
-      <div className="absolute inset-x-0 top-0 flex items-center justify-between" style={{ padding: `${cq(3)} ${cq(4)}`, fontSize: cq(1.7) }}>
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between" style={{ padding: `${cq(3)} ${cq(4)}`, fontSize: cq(1.7) }}>
         <span style={{ fontWeight: 600, letterSpacing: "0.12em" }}>{project.name.toUpperCase()}</span>
         <span className="flex" style={{ gap: cq(2.6), opacity: 0.7 }}>
           <span>Accueil</span>
@@ -109,7 +109,10 @@ function Automobile({ p }: { p: Project }) {
   ];
   return (
     <Frame project={p}>
-      <div className="absolute" style={{ right: cq(-8), top: cq(-10), width: cq(30), height: cq(90), background: p.palette.accent, transform: "rotate(28deg)" }} />
+      {/* Bande coupée sous la barre de navigation pour ne pas masquer ses liens */}
+      <div className="absolute inset-x-0 bottom-0 overflow-hidden" style={{ top: cq(8) }}>
+        <div className="absolute" style={{ right: cq(-8), top: cq(-18), width: cq(30), height: cq(90), background: p.palette.accent, transform: "rotate(28deg)" }} />
+      </div>
       <div
         className="absolute"
         style={{ left: cq(4), top: cq(12), fontSize: cq(17), lineHeight: 0.85, fontWeight: 800, letterSpacing: "-0.03em", color: "transparent", WebkitTextStroke: `${cq(0.18)} ${p.palette.fg}` }}
@@ -204,7 +207,7 @@ function Ecommerce({ p }: { p: Project }) {
   ];
   return (
     <Frame project={p}>
-      <div className="absolute font-mono" style={{ right: cq(4), top: cq(3), fontSize: cq(1.7), background: p.palette.fg, color: p.palette.bg, padding: `${cq(0.6)} ${cq(1.4)}` }}>
+      <div className="absolute font-mono" style={{ right: cq(4), top: cq(8), fontSize: cq(1.7), background: p.palette.fg, color: p.palette.bg, padding: `${cq(0.6)} ${cq(1.4)}` }}>
         Panier (2)
       </div>
       <div className="absolute" style={{ left: cq(4), top: cq(11), fontSize: cq(4.2), letterSpacing: "-0.03em", fontWeight: 500 }}>

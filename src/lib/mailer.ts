@@ -17,6 +17,14 @@ export function isMailerConfigured() {
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
+/**
+ * Objet sur une seule ligne : les champs saisis (nom, entreprise) peuvent
+ * contenir des retours à la ligne ou caractères de contrôle, refusés dans
+ * un en-tête d'e-mail. Longueur bornée pour rester lisible.
+ */
+export const toSubjectLine = (value: string) =>
+  value.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 150);
+
 export async function sendLeadEmail({
   subject,
   replyTo,
@@ -48,7 +56,7 @@ export async function sendLeadEmail({
         from: process.env.LEADS_FROM_EMAIL,
         to: [process.env.LEADS_TO_EMAIL],
         reply_to: replyTo,
-        subject,
+        subject: toSubjectLine(subject),
         text,
         html,
       }),

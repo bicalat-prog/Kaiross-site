@@ -31,8 +31,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${geist.variable} ${geistMono.variable}`}>
       <head>
-        {/* Active les apparitions progressives uniquement quand JS est disponible. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/*
+          Active les apparitions progressives uniquement quand JS est disponible.
+          Filet de sécurité : si RevealObserver ne s'est pas initialisé après 4 s
+          (bundle bloqué ou en échec), on retire .js pour que tout le contenu reste visible.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.hasAttribute('data-reveal-ready'))d.classList.remove('js')},4000)",
+          }}
+        />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a

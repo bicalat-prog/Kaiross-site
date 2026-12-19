@@ -15,13 +15,13 @@ export function Hero() {
             <h1 id="hero-title" className="mt-8 text-display font-medium">
               <span className="hero-line text-mineral">
                 <span style={{ ["--i" as string]: 0 }}>Nous ne créons pas</span>
-              </span>
+              </span>{" "}
               <span className="hero-line text-mineral">
                 <span style={{ ["--i" as string]: 1 }}>simplement des sites.</span>
-              </span>
+              </span>{" "}
               <span className="hero-line">
                 <span style={{ ["--i" as string]: 2 }}>Nous construisons</span>
-              </span>
+              </span>{" "}
               <span className="hero-line">
                 <span style={{ ["--i" as string]: 3 }}>
                   votre avantage <span className="text-electric-soft">digital.</span>

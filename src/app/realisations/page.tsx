@@ -30,7 +30,7 @@ export default function RealisationsPage() {
         <p className="flex max-w-2xl gap-3 border border-line-strong px-5 py-4 text-[0.95rem] text-mineral">
           <Info aria-hidden="true" className="mt-0.5 size-5 text-electric-soft" strokeWidth={1.75} />
           <span>
-            <strong className="font-medium text-paper">Projets de démonstration.</strong> Les entreprises présentées ici sont fictives :
+            <strong className="font-medium text-paper">Projets de démonstration.</strong> Les entreprises présentées ici sont fictives :
             il ne s’agit pas de commandes de clients réels.
           </span>
         </p>

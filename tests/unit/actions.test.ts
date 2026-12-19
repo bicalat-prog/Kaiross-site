@@ -22,11 +22,11 @@ const quote = {
   email: "camille@example.com",
 };
 
-function form(values: Record<string, string>, startedAt = Date.now() - 10_000) {
+function form(values: Record<string, string>, fillMs: number | null = 10_000) {
   const fd = new FormData();
   for (const [k, v] of Object.entries(values)) fd.set(k, v);
   fd.set("website", "");
-  fd.set("startedAt", String(startedAt));
+  if (fillMs !== null) fd.set("fillMs", String(fillMs));
   return fd;
 }
 
@@ -61,8 +61,29 @@ describe("submitQuote", () => {
   });
 
   it("bloque un envoi trop rapide", async () => {
-    const r = await submitQuote(idle, form(quote, Date.now() - 500));
+    const r = await submitQuote(idle, form(quote, 500));
     expect(r.status === "error" && r.code).toBe("spam");
+  });
+
+  it("bloque une durée de remplissage invalide", async () => {
+    const r = await submitQuote(idle, form(quote, Number.NaN));
+    expect(r.status === "error" && r.code).toBe("spam");
+  });
+
+  it("ignore le contrôle de durée sans JavaScript (aucune durée transmise)", async () => {
+    const r = await submitQuote(idle, form(quote, null));
+    expect(r.status === "error" && r.code).toBe("unconfigured");
+  });
+
+  it("met l'objet de l'e-mail sur une seule ligne", async () => {
+    for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await submitQuote(idle, form({ ...quote, company: "Atelier\r\nBcc: x@example.com" }));
+    expect(r.status).toBe("success");
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(body.subject).not.toMatch(/[\r\n]/);
+    expect(body.subject).toContain("Atelier Bcc: x@example.com");
   });
 
   it("limite les envois répétés", async () => {

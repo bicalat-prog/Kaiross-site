@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// Garde-fou de mise en ligne : sans URL publique, canoniques, sitemap et images
+// de partage pointeraient vers localhost (voir src/config/site.ts).
+if (!isDev && !process.env.NEXT_PUBLIC_SITE_URL?.trim() && !process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  console.warn("\n⚠ NEXT_PUBLIC_SITE_URL n'est pas défini : les liens absolus utiliseront http://localhost:3000.\n");
+}
+
 /**
  * Content Security Policy.
  * - 'unsafe-inline' pour les scripts : requis par l'hydratation de Next.js

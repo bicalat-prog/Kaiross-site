@@ -41,6 +41,11 @@ export function Header() {
   // Menu mobile : verrouillage du défilement, Échap, piège de focus
   useEffect(() => {
     if (!open) return;
+    // Passage en affichage bureau (rotation, fenêtre agrandie) : le menu est masqué
+    // par CSS (lg:hidden), il faut donc aussi le fermer pour libérer le défilement.
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onDesktop = (event: MediaQueryListEvent) => event.matches && setOpen(false);
+    desktop.addEventListener("change", onDesktop);
     const toggle = toggleRef.current;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
@@ -69,6 +74,7 @@ export function Header() {
     return () => {
       document.body.style.overflow = overflow;
       document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
       toggle?.focus({ preventScroll: true });
     };
   }, [open]);

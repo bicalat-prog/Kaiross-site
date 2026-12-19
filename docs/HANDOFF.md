@@ -18,6 +18,27 @@ Construire de zéro le site commercial KAIROSS selon le Master Prompt v1.0 : arc
 - **Phases 9-10 — Tests et corrections** : 21 tests unitaires, 50 tests navigateur, Lighthouse ; 6 anomalies trouvées et corrigées (voir `AUDIT.md`).
 - **Phase 11 — Documentation** : README, AGENTS, CLAUDE, `.env.example`, 12 documents dans `docs/`.
 
+### Améliorations du 18/12/2026 (branche `claude/ameliorations-site`)
+- **Titre de l'accueil** : les mots se collaient (« passimplement », « sites.Nous », « construisonsvotre ») quand les animations sont réduites, et dans le texte lu par les lecteurs d'écran et les moteurs de recherche. Corrigé (`Hero.tsx`, `globals.css`), test ajouté pour les deux modes.
+- **Image de partage** : `src/app/opengraph-image.tsx` génère au build une image 1200 × 630 (titre du hero + cadran), déclarée sur toutes les pages via `buildMetadata` (`src/lib/seo.tsx`). Test ajouté. Le texte de l'image reprend le titre du hero : à modifier aux deux endroits.
+- **Étiquette « Concept »** : un séparateur lu uniquement par les lecteurs d'écran évite la lecture « ConceptArchitecture ».
+
+### Relecture complète du code (19/12/2026, même branche)
+Tout `src/` relu ligne par ligne, puis audit automatique d'accessibilité (axe-core, 16 pages × bureau/mobile). Corrections :
+- **Anti-spam des formulaires** (`actions.ts`, `useFormStart.ts`, `Fields.tsx`) : l'heure du visiteur était comparée à celle du serveur. Une horloge de téléphone ou d'ordinateur en avance bloquait **tous** ses envois. La durée de remplissage est désormais mesurée dans le navigateur (horloge monotone) et seule cette durée est transmise.
+- **Objet des e-mails** (`mailer.ts`) : retours à la ligne et caractères de contrôle saisis dans « Entreprise » ou « Nom » retirés (un en-tête multiligne aurait fait échouer l'envoi chez le prestataire).
+- **Menu mobile** (`Header.tsx`) : ouvert puis passage en largeur bureau (rotation de tablette, fenêtre agrandie), le défilement de la page restait bloqué. Le menu se ferme maintenant automatiquement.
+- **Prix en dur** : la description Google de `/tarifs` et deux réponses de la FAQ répétaient les montants à la main ; elles sont maintenant calculées depuis `src/config/offers.ts`.
+- **URL publique** (`site.ts`, `next.config.ts`) : sur Vercel, repli automatique sur le domaine de production si `NEXT_PUBLIC_SITE_URL` est oublié ; avertissement au build sinon (évite canoniques, sitemap et images de partage en `localhost`).
+- **Filet de sécurité d'affichage** (`layout.tsx`, `RevealObserver.tsx`) : si le JavaScript du site ne se charge pas, le contenu masqué en attendant l'animation réapparaît après 4 s au lieu de rester invisible.
+- **Typographie** : 13 espaces insécables manquantes devant « : ; ? » (vérifiées sur le texte affiché), titre « L’agence ».
+- **Date des pages légales** : fuseau UTC fixé (sinon affichage de la veille sur un serveur réglé à l'heure américaine).
+- **Cadran** : redessiné une fois sa police chargée.
+- **Maquettes Garage Lumen et Terre & Grès** : la bande jaune et l'étiquette « Panier » masquaient des liens du menu.
+- Tests ajoutés : anti-spam (durée invalide, sans JavaScript), objet d'e-mail, menu mobile → bureau, contenu visible sans JavaScript.
+
+**Non modifié, à décider :** mises à jour mineures disponibles (Next.js 16.5.3, Tailwind 4.3.5, Playwright 1.66) ; en-tête HSTS avec `includeSubDomains; preload` à confirmer selon le domaine retenu (impose HTTPS à tous les sous-domaines).
+
 ## 3. Fichiers créés
 Tout le dépôt hors `README.md` (réécrit). Organisation détaillée : `docs/ARCHITECTURE.md`.
 Points d'entrée de modification : `src/config/offers.ts` (prix), `src/config/site.ts` (coordonnées), `src/config/legal.ts` (mentions), `src/content/*.ts` (textes).
@@ -35,9 +56,9 @@ Points d'entrée de modification : `src/config/offers.ts` (prix), `src/config/si
 | --- | --- |
 | `npm run lint` | ✅ 0 erreur |
 | `npm run typecheck` | ✅ |
-| `npm test` (Vitest) | ✅ 21/21 |
+| `npm test` (Vitest) | ✅ 24/24 (au 19/12/2026) |
 | `npm run build` | ✅ 20 routes statiques |
-| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 50 réussis, 4 non applicables à l'appareil |
+| `npm run test:e2e` (Playwright, bureau + mobile) | ✅ 59 réussis, 5 non applicables à l'appareil (au 19/12/2026) |
 | Balayage 16 URL × 7 largeurs | ✅ aucun débordement, aucune erreur console |
 | Lighthouse (6 pages × 2 profils) | ✅ 99-100 partout (voir § 6) |
 | `npm audit` | ✅ 0 vulnérabilité |
@@ -50,12 +71,10 @@ Lighthouse en laboratoire, serveur local (conditions détaillées dans `AUDIT.md
 - **Bloquant publication :** les formulaires ne transmettent rien tant que le service d'envoi n'est pas configuré (refus explicite affiché à l'utilisateur, conformément au §09).
 - **Bloquant publication :** informations légales absentes (encarts « À compléter » visibles sur les pages légales).
 - Limitation de débit par instance serverless (D-07).
-- Pas d'image Open Graph.
 - Non testé : lecteurs d'écran réels, Safari / Firefox, appareils physiques, envoi d'e-mail réel.
 
 ## 8. Fonctionnalités restantes
 - Conditions contractuelles (CGV de prestation) : contenu juridique à fournir.
-- Image de partage Open Graph.
 - Logo définitif (l'actuel est une proposition technique).
 - Phase 12 : déploiement d'une prévisualisation, **sur autorisation**.
 

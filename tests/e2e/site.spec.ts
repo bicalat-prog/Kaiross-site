@@ -31,9 +31,30 @@ test.describe("pages", () => {
       expect(await page.locator('meta[name="description"]').getAttribute("content")).toBeTruthy();
       expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(path === "/" ? "" : path);
       expect(await page.locator("html").getAttribute("lang")).toBe("fr");
+      expect(await page.locator('meta[property="og:image"]').getAttribute("content")).toMatch(/\/opengraph-image/);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
       expect(errors).toEqual([]);
+    });
+  }
+
+  test("image de partage Open Graph servie en PNG 1200 × 630", async ({ request }) => {
+    const res = await request.get("/opengraph-image");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/png");
+    const png = await res.body();
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+
+  for (const reducedMotion of ["reduce", "no-preference"] as const) {
+    test(`titre de l'accueil : mots séparés (animations ${reducedMotion})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto("/");
+      const h1 = page.locator("h1");
+      const expected = "Nous ne créons pas simplement des sites. Nous construisons votre avantage digital.";
+      expect((await h1.innerText()).replace(/\s+/g, " ").trim()).toBe(expected);
+      expect((await h1.textContent())?.replace(/\s+/g, " ").trim()).toBe(expected);
     });
   }
 
@@ -106,6 +127,24 @@ test.describe("navigation", () => {
     await dialog.getByRole("link", { name: /Réalisations/ }).click();
     await expect(page).toHaveURL(/\/realisations$/);
     await expect(dialog).toBeHidden();
+  });
+
+  test("menu mobile : passage en largeur bureau, le défilement est libéré", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "mobile uniquement");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+  });
+
+  test("le contenu reste visible si le JavaScript du site ne se charge pas", async ({ page }) => {
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.goto("/");
+    const section = page.locator("#expertise-title");
+    await expect(section).toHaveCSS("opacity", "1", { timeout: 8000 });
   });
 
   test("FAQ : les réponses s'ouvrent", async ({ page }) => {
