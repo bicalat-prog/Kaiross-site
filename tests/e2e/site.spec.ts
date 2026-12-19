@@ -129,6 +129,24 @@ test.describe("navigation", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("menu mobile : passage en largeur bureau, le défilement est libéré", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "mobile uniquement");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+    await expect(page.getByRole("dialog", { name: "Menu" })).toHaveCount(0);
+  });
+
+  test("le contenu reste visible si le JavaScript du site ne se charge pas", async ({ page }) => {
+    await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    await page.goto("/");
+    const section = page.locator("#expertise-title");
+    await expect(section).toHaveCSS("opacity", "1", { timeout: 8000 });
+  });
+
   test("FAQ : les réponses s'ouvrent", async ({ page }) => {
     await page.goto("/");
     const question = page.getByText("Comment fonctionne le paiement", { exact: false });

@@ -71,7 +71,7 @@ export default function MentionsLegalesPage() {
 
       <h2>Responsabilité</h2>
       <p>
-        L’éditeur s’efforce de fournir des informations exactes et à jour. Les tarifs affichés sont indicatifs ; seul le devis signé
+        L’éditeur s’efforce de fournir des informations exactes et à jour. Les tarifs affichés sont indicatifs ; seul le devis signé
         engage les parties. L’éditeur ne saurait être tenu responsable des contenus des sites tiers vers lesquels des liens pourraient
         renvoyer.
       </p>

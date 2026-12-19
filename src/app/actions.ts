@@ -22,11 +22,15 @@ async function clientKey(scope: string) {
 /** Contrôles anti-spam communs : champ piège + temps de remplissage + débit. */
 async function guard(formData: FormData, scope: string): Promise<FormState | null> {
   const honeypot = formData.get("website");
-  const startedAt = Number(formData.get("startedAt"));
-  // startedAt vaut 0 quand JavaScript est désactivé : le contrôle de durée est alors ignoré
-  // (le champ piège et la limitation de débit restent actifs).
-  const tooFast = startedAt > 0 && Date.now() - startedAt < MIN_FILL_MS;
-  if ((typeof honeypot === "string" && honeypot.length > 0) || !Number.isFinite(startedAt) || tooFast) {
+  // Durée de remplissage mesurée par le navigateur (horloge monotone).
+  // Absente quand JavaScript est désactivé : le contrôle de durée est alors ignoré
+  // (le champ piège et la limitation de débit restent actifs). On ne compare
+  // jamais l'heure du visiteur à celle du serveur : une horloge déréglée
+  // bloquerait sinon tous ses envois.
+  const rawFill = formData.get("fillMs");
+  const fillMs = rawFill === null || rawFill === "" ? null : Number(rawFill);
+  const tooFast = fillMs !== null && (!Number.isFinite(fillMs) || fillMs < MIN_FILL_MS);
+  if ((typeof honeypot === "string" && honeypot.length > 0) || tooFast) {
     return { status: "error", code: "spam", message: "Votre demande n’a pas pu être envoyée. Merci de réessayer dans quelques secondes." };
   }
   const limit = rateLimit(await clientKey(scope), { limit: 5, windowMs: 10 * 60_000 });

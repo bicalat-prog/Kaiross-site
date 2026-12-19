@@ -22,7 +22,7 @@ export default function CookiesPage() {
       <h2>Qu’est-ce qu’un cookie ?</h2>
       <p>
         Un cookie est un petit fichier déposé sur votre appareil lors de la visite d’un site. Certains sont indispensables au
-        fonctionnement du site, d’autres servent à mesurer l’audience ou à personnaliser la publicité ; ces derniers nécessitent
+        fonctionnement du site, d’autres servent à mesurer l’audience ou à personnaliser la publicité ; ces derniers nécessitent
         votre accord préalable.
       </p>
 

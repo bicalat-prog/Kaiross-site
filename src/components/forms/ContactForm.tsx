@@ -15,7 +15,7 @@ export function ContactForm() {
   const [state, formAction, pending] = useActionState(submitContact, initialState);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [enhanced, setEnhanced] = useState(false);
-  const [startedAt, resetStart] = useFormStart();
+  const [stampFillTime, resetStart] = useFormStart();
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
 
@@ -47,12 +47,13 @@ export function ContactForm() {
       return;
     }
     setClientErrors({});
+    stampFillTime(data);
     startTransition(() => formAction(data));
   };
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate={enhanced} aria-label="Formulaire de contact" className="relative space-y-8">
-      <SpamTrap startedAt={startedAt} />
+      <SpamTrap />
       <div className="grid gap-8 sm:grid-cols-2">
         <TextField name="name" label="Nom" autoComplete="name" error={errors.name} />
         <TextField name="email" label="Adresse e-mail" type="email" autoComplete="email" error={errors.email} />

@@ -13,6 +13,8 @@ export function RevealObserver() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // Signale au filet de sécurité de layout.tsx que les apparitions sont prises en charge
+    document.documentElement.setAttribute("data-reveal-ready", "");
     const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)"));
     if (!("IntersectionObserver" in window)) {
       elements.forEach((el) => el.classList.add("is-visible"));

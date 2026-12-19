@@ -196,6 +196,12 @@ export function KairosDial({ className }: { className?: string }) {
 
     resize();
     draw(performance.now());
+    // La police mono est chargée sans préchargement : redessiner une fois disponible
+    // (sinon le rendu statique garderait la police de secours).
+    let disposed = false;
+    document.fonts?.ready.then(() => {
+      if (!disposed) draw(performance.now());
+    });
 
     const ro = new ResizeObserver(() => {
       resize();
@@ -225,6 +231,7 @@ export function KairosDial({ className }: { className?: string }) {
     kick();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();

@@ -7,7 +7,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
-  title: "L'agence",
+  title: "L’agence",
   description:
     "KAIROSS est une agence digitale française qui conçoit des sites internet sur mesure pour aider les entreprises à transformer leur présence en ligne en levier de croissance.",
   path: "/agence",
@@ -55,7 +55,7 @@ export default function AgencePage() {
           </p>
           <div className="md:col-span-9">
             <h2 id="name-title" data-reveal className="text-h2">
-              <span className="text-electric-soft">Kairos</span> : en grec ancien, le moment opportun. Celui où une décision change la
+              <span className="text-electric-soft">Kairos</span> : en grec ancien, le moment opportun. Celui où une décision change la
               suite.
             </h2>
             <div data-reveal className="mt-10 grid max-w-4xl gap-8 text-lg text-mineral md:grid-cols-2">

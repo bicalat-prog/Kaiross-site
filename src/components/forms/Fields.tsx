@@ -171,15 +171,16 @@ export function ChoiceGroup({
   );
 }
 
-/** Champs anti-spam invisibles : piège pour robots + horodatage d’affichage. */
-export function SpamTrap({ startedAt }: { startedAt: number }) {
+/**
+ * Champ piège invisible pour les robots. La durée de remplissage est ajoutée
+ * à l'envoi par useFormStart (aucun champ caché : sans JavaScript, le contrôle
+ * de durée est simplement ignoré).
+ */
+export function SpamTrap() {
   return (
-    <>
-      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
-        <label htmlFor="website">Ne pas remplir ce champ</label>
-        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-      </div>
-      <input type="hidden" name="startedAt" value={startedAt} />
-    </>
+    <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+      <label htmlFor="website">Ne pas remplir ce champ</label>
+      <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+    </div>
   );
 }

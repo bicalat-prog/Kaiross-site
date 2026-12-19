@@ -2,12 +2,17 @@
  * Réponses aux principales objections commerciales.
  * Certaines réponses engagent l'entreprise (propriété, paiement, délais) :
  * elles sont à valider par le fondateur — voir docs/HANDOFF.md.
+ * Les montants sont lus dans src/config/offers.ts : jamais de prix en dur ici.
  */
+import { formatPrice, maintenancePlans, offers } from "@/config/offers";
+
+const offerPrice = (id: (typeof offers)[number]["id"]) => formatPrice(offers.find((o) => o.id === id)!.priceFrom);
+
 export const faq = [
   {
     id: "cost",
     q: "Combien coûte un site internet ?",
-    a: "Nos offres démarrent à 490 € pour un site monopage, 990 € pour un site jusqu’à sept pages et 1 990 € pour un projet sur mesure ou une boutique e-commerce. Le prix final dépend de vos besoins réels : vous recevez un devis détaillé et gratuit avant tout engagement.",
+    a: `Nos offres démarrent à ${offerPrice("essential")} pour un site monopage, ${offerPrice("business")} pour un site jusqu’à sept pages et ${offerPrice("premium")} pour un projet sur mesure ou une boutique e-commerce. Le prix final dépend de vos besoins réels : vous recevez un devis détaillé et gratuit avant tout engagement.`,
   },
   {
     id: "timeline",
@@ -27,7 +32,7 @@ export const faq = [
   {
     id: "maintenance",
     q: "Proposez-vous la maintenance ?",
-    a: "Oui, avec trois formules mensuelles à partir de 29 €, 79 € et 149 € : mises à jour, sauvegardes, surveillance, modifications et évolutions selon la formule choisie. La maintenance reste facultative.",
+    a: `Oui, avec trois formules mensuelles à partir de ${maintenancePlans.map((p) => formatPrice(p.monthlyFrom)).join(", ").replace(/, ([^,]*)$/, " et $1")} : mises à jour, sauvegardes, surveillance, modifications et évolutions selon la formule choisie. La maintenance reste facultative.`,
   },
   {
     id: "payment",

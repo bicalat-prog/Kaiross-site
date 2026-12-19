@@ -20,7 +20,7 @@ export default function ContactPage() {
         crumbs={[{ label: "Contact", href: "/contact" }]}
         title={
           <>
-            Une question ? <span className="text-mineral">Écrivez-nous.</span>
+            Une question ? <span className="text-mineral">Écrivez-nous.</span>
           </>
         }
         lead={<p>Pour une demande chiffrée, le formulaire de devis est le plus rapide. Pour tout le reste, ce formulaire est fait pour vous.</p>}

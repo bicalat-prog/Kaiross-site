@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef, useState, startTransition, type Form
 import { ArrowLeft } from "lucide-react";
 import { submitQuote, type FormState } from "@/app/actions";
 import { Button } from "@/components/ui/Button";
-import { offers } from "@/config/offers";
+import { formatPrice, offers } from "@/config/offers";
 import { budgets, projectTypes, quoteStepSchemas, sectors, timelines, toFieldErrors, formDataToObject, type FieldErrors } from "@/lib/validation";
 import { ChoiceGroup, SelectField, SpamTrap, TextArea, TextField } from "./Fields";
 import { FormStatus } from "./FormStatus";
@@ -33,7 +33,7 @@ export function QuoteForm() {
   const [enhanced, setEnhanced] = useState(false);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const [offer, setOffer] = useState<(typeof offers)[number] | undefined>();
-  const [startedAt, resetStart] = useFormStart();
+  const [stampFillTime, resetStart] = useFormStart();
   const formRef = useRef<HTMLFormElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -113,6 +113,7 @@ export function QuoteForm() {
       }
     }
     const data = new FormData(event.currentTarget);
+    stampFillTime(data);
     // Envoi manuel : contrairement à action={…}, la saisie n'est pas effacée si l'envoi échoue.
     startTransition(() => formAction(data));
   };
@@ -145,7 +146,7 @@ export function QuoteForm() {
       <h2 id="quote-form-title" className="sr-only">
         Formulaire de demande de devis
       </h2>
-      <SpamTrap startedAt={startedAt} />
+      <SpamTrap />
       {offer && <input type="hidden" name="offer" value={offer.id} />}
 
       {/* Progression */}
@@ -165,7 +166,7 @@ export function QuoteForm() {
 
       {offer && (
         <p className="mb-10 border-l-2 border-electric pl-4 text-mineral">
-          Offre consultée : <span className="text-paper">{offer.name}</span>, à partir de {offer.priceFrom.toLocaleString("fr-FR")} €.
+          Offre consultée : <span className="text-paper">{offer.name}</span>, à partir de {formatPrice(offer.priceFrom)}.
         </p>
       )}
 
@@ -179,7 +180,7 @@ export function QuoteForm() {
               className="text-h3 outline-none"
             >
               <span className="sr-only">
-                Étape {i + 1} sur {steps.length} :{" "}
+                Étape {i + 1} sur {steps.length} :{" "}
               </span>
               {s.title}
             </h3>
